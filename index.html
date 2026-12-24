@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дисперсія світла. Кольори — Фізика 9 клас НУШ</title>
+  <style>
+    :root {
+      --bg-deep: #0f172a;
+      --bg-mid: #1e293b;
+      --indigo: #312e81;
+      --indigo-bright: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+
+      --surface: #131c31;
+      --surface-elev: #1e293b;
+      --surface-soft: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --border-light: #26344f;
+
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --cyan: #06b6d4;
+      --cyan-light: #22d3ee;
+      --cyan-soft: rgba(6, 182, 212, 0.16);
+
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+
+      --spectrum: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.58);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #312e81 0%, #0f172a 48%, #090e1a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 56px;
+    }
+
+    .hidden { display: none !important; }
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 10px; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .btn-amber:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .btn-cyan { background: linear-gradient(135deg, #06b6d4, #0891b2); color: #082f49; }
+    .btn-indigo { background: var(--indigo-bright); color: #fff; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-soft-amber { background: var(--amber-soft); color: var(--amber-light); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .btn-soft-cyan { background: var(--cyan-soft); color: var(--cyan-light); border: 1px solid rgba(6, 182, 212, 0.35); }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-light);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: var(--surface-elev);
+      color: var(--text);
+    }
+    .pill-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill-ok { background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .pill-warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .pill-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .pill-score { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.45); color: var(--cyan-light); font-weight: 800; }
+
+    /* Layout */
+    .container { max-width: 1080px; margin: 16px auto 0; padding: 0 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #1e293b 58%, #0e7490 100%);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      display: block;
+      height: 4px;
+      width: 100%;
+      background: var(--spectrum);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    .hero h2 { font-size: 21px; font-weight: 800; margin: 8px 0; color: #fff; line-height: 1.25; }
+    .hero p { font-size: 14.5px; color: #e2e8f0; max-width: 780px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+    }
+    .topbar-inner { max-width: 1080px; margin: 0 auto; padding: 10px 14px; }
+    .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-sub { font-size: 11px; color: var(--amber-light); font-weight: 700; }
+    .brand h1 { font-size: 15.5px; font-weight: 800; color: #fff; }
+    .metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--spectrum);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .progress-text { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    /* Stage Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn .tab-meta { font-size: 10px; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .tab-btn .tab-title { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #312e81, #0891b2);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #ecfeff;
+      box-shadow: 0 8px 20px -6px rgba(6, 182, 212, 0.35);
+    }
+    .tab-btn.active .tab-title { color: #fff; }
+
+    .stage { display: none; animation: fadeIn 0.25s ease-out; }
+    .stage.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Segmented toggle */
+    .seg-toggle {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--amber); color: #0f172a; }
+
+    /* Forms */
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #0f172a;
+      color: #fff;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    /* Option list */
+    .option-list { display: grid; gap: 8px; margin-top: 10px; }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-elev);
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .option-item:hover { border-color: var(--cyan); background: var(--surface-soft); }
+    .option-item input { margin-top: 3px; accent-color: var(--amber); flex-shrink: 0; }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+    }
+    .fb-ok { background: var(--ok-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .fb-warn { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .fb-err { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+    /* Tap-to-Place Spectrum & Matching */
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      margin-bottom: 12px;
+    }
+    .spec-chip {
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 2px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .spec-chip .dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; }
+    .spec-chip.selected {
+      transform: scale(1.06);
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35);
+    }
+    .spec-order-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .spec-slot {
+      min-height: 62px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .spec-slot:hover { border-color: var(--cyan); background: var(--surface-elev); }
+    .spec-slot.filled { border-style: solid; color: #fff; font-weight: 700; }
+
+    .match-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 2px solid var(--amber);
+      color: var(--amber-light);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .match-chip.selected {
+      background: var(--amber);
+      color: #0f172a;
+      transform: scale(1.04);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.42);
+    }
+    .match-slot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: #0f172a;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .match-slot:hover { border-color: var(--cyan); background: var(--surface-elev); }
+    .match-slot-target {
+      min-width: 220px;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-light);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .match-slot-target.filled {
+      border-color: var(--amber);
+      color: var(--amber-light);
+      font-weight: 700;
+    }
+
+    /* RGB Preview Box */
+    .rgb-swatch {
+      height: 84px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 15px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      transition: background-color 0.15s ease;
+    }
+
+    /* Stat tiles */
+    .stat-tile {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-light);
+      text-align: center;
+    }
+    .stat-tile .k { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-tile .v { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--cyan-light); background: #0f172a; }
+    td.num, th.num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+
+    /* Footer nav */
+    .step-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      background: #0f172a;
+    }
+    .modal-body { padding: 18px; }
+
+    /* Calculator */
+    .calc-screen {
+      background: #020617;
+      color: var(--cyan-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .calc-expr { font-size: 12px; color: var(--muted); min-height: 16px; }
+    .calc-val { font-size: 22px; font-weight: 800; word-break: break-all; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      max-width: 92%;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .spec-order-grid { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tabs .tab-btn:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Спливаюче сповіщення -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Модальне вікно: Anti-Cheat -->
+  <div id="acModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 410px; text-align: center;">
+      <div class="modal-body">
+        <div style="font-size: 36px; margin-bottom: 8px;">⚠️</div>
+        <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px; color: #fff;">Зафіксовано втрату фокусу!</h3>
+        <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">
+          Система доброчесності зафіксувала перемикання вкладки або згортання вікна. Подію внесено до протоколу.
+        </p>
+        <div class="pill pill-warn" style="width: 100%; justify-content: center; margin-bottom: 14px;">
+          Виходів із вкладки: <strong id="acModalCount">1</strong>
+        </div>
+        <button class="btn btn-amber" style="width: 100%;" onclick="closeModal('acModal')">Повернутися до уроку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: Довідник -->
+  <div id="refModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>📘 Довідник: дисперсія світла та кольори</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('refModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: #e2e8f0; margin-bottom: 12px;">
+          <strong>Дисперсія світла</strong> — явище розкладання білого світла в спектр, зумовлене залежністю показника заломлення середовища від кольору (частоти / довжини хвилі) світла.
+        </p>
+        <div style="height: 8px; border-radius: 999px; background: var(--spectrum); margin-bottom: 6px;"></div>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+          Спектр Ньютона: <strong>Ч → О → Ж → З → Б → С → Ф</strong>.<br />
+          Червоний заломлюється <strong>найменше</strong> (найдовша хвиля), фіолетовий — <strong>найбільше</strong> (найкоротша хвиля).
+        </p>
+        <table style="margin-bottom: 14px;">
+          <thead><tr><th>Величина / Закон</th><th class="num">Формула</th></tr></thead>
+          <tbody>
+            <tr><td>Швидкість світла у вакуумі</td><td class="num">c = 3 · 10⁸ м/с</td></tr>
+            <tr><td>Зв’язок довжини хвилі та частоти</td><td class="num" style="color: var(--amber-light);">c = λ · ν</td></tr>
+            <tr><td>Швидкість світла в середовищі</td><td class="num" style="color: var(--cyan-light);">v = c / n</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size: 13px; color: #cbd5e1;">
+          <strong>Кольори RGB:</strong> червоний (R), зелений (G) та синій (B) — первинні кольори. При їх накладанні утворюються жовтий (R+G), блакитний (G+B), пурпуровий (R+B) та білий (R+G+B). Тіло має такий колір, які промені воно <strong>відбиває</strong> (решту поглинає).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: Калькулятор -->
+  <div id="calcModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 350px;">
+      <div class="modal-head">
+        <strong>🧮 Калькулятор</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-screen">
+          <div id="calcExpr" class="calc-expr"></div>
+          <div id="calcVal" class="calc-val">0</div>
+        </div>
+        <div class="calc-grid">
+          <button class="btn btn-outline" style="color: #fca5a5;" onclick="cClear()">C</button>
+          <button class="btn btn-soft-cyan" onclick="cSqrt()">√</button>
+          <button class="btn btn-soft-cyan" onclick="cPow8()" title="Помножити на 10^8">×10⁸</button>
+          <button class="btn btn-soft-amber" onclick="cOp('/')">÷</button>
+
+          <button class="btn btn-outline" onclick="cNum('7')">7</button>
+          <button class="btn btn-outline" onclick="cNum('8')">8</button>
+          <button class="btn btn-outline" onclick="cNum('9')">9</button>
+          <button class="btn btn-soft-amber" onclick="cOp('*')">×</button>
+
+          <button class="btn btn-outline" onclick="cNum('4')">4</button>
+          <button class="btn btn-outline" onclick="cNum('5')">5</button>
+          <button class="btn btn-outline" onclick="cNum('6')">6</button>
+          <button class="btn btn-soft-amber" onclick="cOp('-')">−</button>
+
+          <button class="btn btn-outline" onclick="cNum('1')">1</button>
+          <button class="btn btn-outline" onclick="cNum('2')">2</button>
+          <button class="btn btn-outline" onclick="cNum('3')">3</button>
+          <button class="btn btn-soft-amber" onclick="cOp('+')">+</button>
+
+          <button class="btn btn-outline" style="grid-column: span 2;" onclick="cNum('0')">0</button>
+          <button class="btn btn-outline" onclick="cDot()">.</button>
+          <button class="btn btn-ok" onclick="cEval()">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ЕКРАН РЕЄСТРАЦІЇ ==================== -->
+  <div id="screenRegister" class="container" style="max-width: 560px; margin-top: 32px;">
+    <div class="card" style="padding: 28px; border-color: rgba(34, 211, 238, 0.3);">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="badge">Фізика • 9 клас НУШ</span>
+        <h1 style="font-size: 22px; font-weight: 800; margin: 10px 0 4px; color: #fff;">
+          Дисперсія світла. Кольори
+        </h1>
+        <div style="height: 4px; width: 160px; margin: 6px auto 8px; border-radius: 999px; background: var(--spectrum);"></div>
+        <p style="font-size: 12.5px; color: var(--muted);">За підручником В. Г. Бар’яхтара та С. О. Довгого • 45 хв • 12 балів</p>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="regName">ПІБ учня / учениці *</label>
+        <input id="regName" type="text" placeholder="Наприклад: Мельник Анна" />
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="regClass">Клас *</label>
+        <input id="regClass" type="text" value="9" list="classList" placeholder="9" />
+        <datalist id="classList">
+          <option value="9"></option>
+          <option value="9-А"></option>
+          <option value="9-Б"></option>
+          <option value="9-В"></option>
+        </datalist>
+      </div>
+
+      <div class="pill" style="width: 100%; justify-content: space-between; margin-bottom: 16px;">
+        <span style="color: var(--muted); font-weight: 600;">Числовий seed сесії: <strong id="regSeed" class="pill-mono" style="color: var(--amber-light);">—</strong></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="regenerateSeedOnly()">↻ Новий варіант</button>
+      </div>
+
+      <div class="feedback" style="background: var(--indigo-soft); border-color: rgba(99, 102, 241, 0.35); color: #e0e7ff; margin: 0 0 18px; font-size: 12.5px;">
+        <strong>Контроль доброчесності:</strong> кнопка «Почати урок» запускає таймер <strong>45:00</strong> і фіксацію перемикань вкладок. Копіювання, вставка та контекстне меню заблоковані.
+      </div>
+
+      <button class="btn btn-amber" style="width: 100%; padding: 13px;" onclick="startLesson()">
+        Почати урок →
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНИЙ ДОДАТОК ==================== -->
+  <div id="lessonApp" class="hidden no-select">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row">
+          <div class="brand">
+            <div class="brand-sub">Фізика 9 клас НУШ (В. Г. Бар’яхтар, С. О. Довгий)</div>
+            <h1>Дисперсія світла. Кольори</h1>
+          </div>
+          <div class="metrics">
+            <div class="pill">
+              <span>⏱</span>
+              <span id="timerDisplay" class="pill-mono">45:00</span>
+              <button id="timerBtn" class="btn btn-indigo btn-sm" onclick="toggleTimer()">Пауза</button>
+            </div>
+            <div id="integrityPill" class="pill pill-ok" title="Виходи з вкладки / спроби вставки">
+              <span>🛡</span>
+              <span id="integrityText">0 / 0</span>
+            </div>
+            <div class="pill pill-score">
+              <span>Бал: <strong id="headerScore">0.0</strong> / 12.0</span>
+            </div>
+            <button class="btn btn-soft-amber btn-sm" onclick="openModal('refModal')">📘 Довідник</button>
+            <button class="btn btn-soft-cyan btn-sm" onclick="openModal('calcModal')">🧮 Калькулятор</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="progressText" class="progress-text">1 / 5 • Мотивація</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs">
+        <button id="tab-1" class="tab-btn active" onclick="goToStage(1)">
+          <div class="tab-meta">Мотивація</div>
+          <div class="tab-title">1. Бліц</div>
+        </button>
+        <button id="tab-2" class="tab-btn" onclick="goToStage(2)">
+          <div class="tab-meta">SVG-симулятор</div>
+          <div class="tab-title">2. Теорія + Призма</div>
+        </button>
+        <button id="tab-3" class="tab-btn" onclick="goToStage(3)">
+          <div class="tab-meta">4.0 бали</div>
+          <div class="tab-title">3. Практикум</div>
+        </button>
+        <button id="tab-4" class="tab-btn" onclick="goToStage(4)">
+          <div class="tab-meta">8.0 балів</div>
+          <div class="tab-title">4. Контроль</div>
+        </button>
+        <button id="tab-5" class="tab-btn" onclick="goToStage(5)">
+          <div class="tab-meta">12.0 балів</div>
+          <div class="tab-title">5. Протокол</div>
+        </button>
+      </nav>
+
+      <!-- ==================== ЕТАП 1: МОТИВАЦІЯ ТА БЛІЦ ==================== -->
+      <section id="stage-1" class="stage active">
+        <div class="card hero">
+          <span class="badge">Етап 1 • Мотивація та бліц</span>
+          <h2>Чому після дощу на небі з’являється різнокольорова веселка?</h2>
+          <p>
+            Біле сонячне світло — це суміш хвиль різних кольорів. Коли воно потрапляє в краплинки дощу, кожен колір заломлюється під власним кутом і розкладається у спектр. Це явище називають <strong>дисперсією світла</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 16px; font-weight: 800;">Бліц-запитання на допуск (без оцінки)</h3>
+          <p style="font-size: 14.5px; color: var(--muted); margin-top: 4px;">
+            Який колір видимого спектра заломлюється у скляній призмі <strong>найменше</strong>?
+          </p>
+          <div class="option-list">
+            <label class="option-item"><input type="radio" name="b1" onclick="showBlitz(true)" /><span>Червоний (має найбільшу довжину хвилі λ та найменший показник заломлення n).</span></label>
+            <label class="option-item"><input type="radio" name="b1" onclick="showBlitz(false)" /><span>Фіолетовий (має найменшу довжину хвилі).</span></label>
+          </div>
+          <div id="blitzFb" class="feedback hidden"></div>
+        </div>
+
+        <div class="step-footer">
+          <div></div>
+          <button class="btn btn-amber" onclick="goToStage(2)">Перейти до теорії та симулятора →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 2: ТЕОРІЯ + ЖИВИЙ SVG-СИМУЛЯТОР ==================== -->
+      <section id="stage-2" class="stage">
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <span class="badge">Інтерактивний SVG-симулятор</span>
+              <h3 style="font-size: 18px; font-weight: 800; margin-top: 4px;">Призма Ньютона та змішування RGB</h3>
+            </div>
+            <div class="seg-toggle">
+              <button id="simBtnPrism" class="seg-btn active" onclick="setSimTab('prism')">Призма Ньютона</button>
+              <button id="simBtnRgb" class="seg-btn" onclick="setSimTab('rgb')">Змішування RGB</button>
+            </div>
+          </div>
+
+          <!-- Вкладка 1: Призма Ньютона -->
+          <div id="panelPrism">
+            <div style="margin-bottom: 12px; max-width: 420px;">
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px;">
+                <span>Показник заломлення призми n (1.40–1.75):</span>
+                <span id="valPrismN" style="color: var(--amber-light); font-family: monospace;">1.52</span>
+              </div>
+              <input id="slPrismN" type="range" min="1.40" max="1.75" step="0.01" value="1.52" oninput="updatePrismSim()" />
+            </div>
+
+            <div style="background: #020617; border-radius: 14px; border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 12px;">
+              <svg id="prismSvg" viewBox="0 0 640 280" style="width: 100%; height: auto; display: block;"></svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="stat-tile"><div class="k">Червоний (λ ≈ 700 нм)</div><div class="v" style="color: #f87171;">Найменше заломлення</div></div>
+              <div class="stat-tile"><div class="k">Зелений (λ ≈ 550 нм)</div><div class="v" style="color: #4ade80;">Середнє заломлення</div></div>
+              <div class="stat-tile"><div class="k">Фіолетовий (λ ≈ 400 нм)</div><div class="v" style="color: #c084fc;">Найбільше заломлення</div></div>
+            </div>
+          </div>
+
+          <!-- Вкладка 2: Змішування RGB -->
+          <div id="panelRgb" class="hidden">
+            <div class="grid-2" style="align-items: center;">
+              <div style="background: #020617; border-radius: 14px; border: 1px solid var(--border-light); overflow: hidden;">
+                <svg id="rgbSvg" viewBox="0 0 360 280" style="width: 100%; height: auto; display: block;"></svg>
+              </div>
+              <div style="display: grid; gap: 12px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+                    <span style="color: #f87171;">Червоний (R)</span>
+                    <span id="valR" class="pill-mono">255</span>
+                  </div>
+                  <input id="slR" type="range" min="0" max="255" value="255" oninput="updateRgbSim()" />
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+                    <span style="color: #4ade80;">Зелений (G)</span>
+                    <span id="valG" class="pill-mono">255</span>
+                  </div>
+                  <input id="slG" type="range" min="0" max="255" value="255" oninput="updateRgbSim()" />
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+                    <span style="color: #60a5fa;">Синій (B)</span>
+                    <span id="valB" class="pill-mono">255</span>
+                  </div>
+                  <input id="slB" type="range" min="0" max="255" value="255" oninput="updateRgbSim()" />
+                </div>
+                <div id="rgbSwatch" class="rgb-swatch" style="background: rgb(255,255,255);">rgb(255, 255, 255)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(1)">← Назад</button>
+          <button class="btn btn-amber" onclick="goToStage(3)">Перейти до практикуму →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 3: ПРАКТИКУМ (4.0 б.) ==================== -->
+      <section id="stage-3" class="stage">
+        <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <div>
+            <span class="badge">Етап 3 • 4.0 бали</span>
+            <h2 style="font-size: 20px; font-weight: 800; margin-top: 2px;">Практикум</h2>
+          </div>
+          <div class="pill pill-score">Бал практикуму: <strong id="pracScoreText">0.0</strong> / 4.0</div>
+        </div>
+
+        <!-- 3.1 Сортування 7 кольорів спектра (2.0 б.) -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div>
+              <h3 style="font-size: 16px; font-weight: 800;">Завдання 3.1. Порядок кольорів у спектрі Ньютона (2.0 бали)</h3>
+              <p style="font-size: 13px; color: var(--muted);">Розташуйте 7 кольорів від <strong>найменшого заломлення</strong> (1) до <strong>найбільшого</strong> (7). Торкніться фішки, а потім — комірки.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="resetSpecOrder()">↻ Скинути</button>
+          </div>
+          <div id="specPool" class="chip-pool"></div>
+          <div id="specGrid" class="spec-order-grid"></div>
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+            <button id="checkSpecBtn" class="btn btn-amber btn-sm" onclick="checkSpecOrder()">Перевірити порядок</button>
+          </div>
+          <div id="specFb" class="feedback hidden"></div>
+        </div>
+
+        <!-- 3.2 Відповідності (2.0 б.) -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div>
+              <h3 style="font-size: 16px; font-weight: 800;">Завдання 3.2. Встановлення відповідностей (2.0 бали)</h3>
+              <p style="font-size: 13px; color: var(--muted);">Торкніться фішки пояснення, а потім — відповідного поняття.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="resetMatch()">↻ Скинути</button>
+          </div>
+          <div id="matchPool" class="chip-pool"></div>
+          <div id="matchSlots" style="display: grid; gap: 8px;"></div>
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+            <button id="checkMatchBtn" class="btn btn-ok btn-sm" onclick="checkMatch()">Перевірити відповідності</button>
+          </div>
+          <div id="matchFb" class="feedback hidden"></div>
+        </div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(2)">← Назад</button>
+          <button class="btn btn-amber" onclick="goToStage(4)">Перейти до контролю →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 4: КОНТРОЛЬ (8.0 б.) ==================== -->
+      <section id="stage-4" class="stage">
+        <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <div>
+            <span class="badge" style="background: var(--warn-soft); color: #fcd34d;">Етап 4 • Анти-списывання</span>
+            <h2 style="font-size: 20px; font-weight: 800; margin-top: 2px;">Підсумковий контроль (8.0 балів)</h2>
+            <p style="font-size: 13px; color: var(--muted);">4 тести (по 1.0 б.) + 2 параметризовані задачі з обов’язковим вибором формули (по 2.0 б., допуск ±3%).</p>
+          </div>
+          <div class="pill pill-score">Бал контролю: <strong id="examScoreText">0.0</strong> / 8.0</div>
+        </div>
+
+        <div id="examTestsContainer"></div>
+        <div id="examTasksContainer"></div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(3)">← Назад</button>
+          <button id="finishExamBtn" class="btn btn-ok" onclick="finishExam()">Завершити й оцінити контроль</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 5: РЕФЛЕКСІЯ ТА ПРОТОКОЛ (12.0 б.) ==================== -->
+      <section id="stage-5" class="stage">
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <div>
+              <span class="badge" style="background: var(--ok-soft); color: #6ee7b7;">Етап 5 • Рефлексія та протокол</span>
+              <h2 style="font-size: 22px; font-weight: 800; margin-top: 4px; color: #fff;">Фінальна картка результатів</h2>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button class="btn btn-amber btn-sm" onclick="copyProtocol()">📋 Копіювати протокол для вчителя</button>
+              <button class="btn btn-outline btn-sm" onclick="resetWithNewSeed()">↻ Новий варіант (новий seed)</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="stat-tile"><div class="k">ПІБ / Клас</div><div id="repStudent" class="v" style="font-size: 13.5px;">—</div></div>
+            <div class="stat-tile"><div class="k">Seed сесії</div><div id="repSeed" class="v pill-mono" style="font-size: 14px; color: var(--amber-light);">—</div></div>
+            <div class="stat-tile"><div class="k">Витрачений час</div><div id="repTime" class="v" style="font-size: 14.5px;">0 хв 0 с</div></div>
+            <div class="stat-tile" style="background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.4);">
+              <div class="k" style="color: #6ee7b7;">Разом із 12.0</div>
+              <div id="repTotal" class="v" style="color: #6ee7b7;">0.0 / 12.0</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 14px;">
+            <div id="repIntegrityBox" class="feedback fb-ok" style="margin-top: 0;">
+              <strong>Доброчесність:</strong> виходів = <span id="repFocus">0</span>, спроб вставки = <span id="repClip">0</span>
+            </div>
+            <div class="feedback" style="margin-top: 0; background: var(--surface-elev); border-color: var(--border-light);">
+              <strong>Розбивка:</strong> Практикум <span id="repPrac">0.0</span>/4.0 + Тести <span id="repTests">0.0</span>/4.0 + Задачі <span id="repTasks">0.0</span>/4.0 •
+              Рівень НУШ: <strong id="repLevel" style="color: var(--amber-light);">Початковий</strong>
+            </div>
+          </div>
+
+          <div style="padding-top: 14px; border-top: 1px solid var(--border-light);">
+            <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">Чек-лист самооцінки учня</h3>
+            <div class="option-list">
+              <label class="option-item"><input type="checkbox" /><span>Я знаю порядок 7 кольорів спектра Ньютона (Ч–О–Ж–З–Б–С–Ф).</span></label>
+              <label class="option-item"><input type="checkbox" /><span>Я розумію, чому червоне світло заломлюється найменше, а фіолетове — найбільше.</span></label>
+              <label class="option-item"><input type="checkbox" /><span>Я вмію пояснювати змішування кольорів RGB і розв’язувати задачі за формулами c = λν та v = c / n.</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==================== СТАН І ДЕТЕРМІНОВАНИЙ MULBERRY32 ====================
+    const TOTAL_SEC = 45 * 60;
+    const STAGE_LABELS = ['1 / 5 • Мотивація', '2 / 5 • Призма та RGB', '3 / 5 • Практикум', '4 / 5 • Контроль', '5 / 5 • Протокол'];
+    let remainingSec = TOTAL_SEC;
+    let timerId = null;
+    let timerRunning = false;
+
+    let studentName = '';
+    let studentClass = '9';
+    let seed = genSeed();
+    let rng = mulberry32(parseInt(seed, 10));
+
+    let focusViolations = 0;
+    let clipViolations = 0;
+    let lastFocusTs = 0;
+
+    let scores = { spec: 0, match: 0, tests: 0, tasks: 0 };
+    let specChecked = false;
+    let matchChecked = false;
+    let examFinished = false;
+
+    function genSeed() { return String(Math.floor(100000 + Math.random() * 900000)); }
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, kind = 'info') {
+      const el = document.getElementById('toast');
+      const map = {
+        info: 'background:#1e1b4b;color:#e0e7ff;border:1px solid #6366f1;',
+        ok: 'background:#064e3b;color:#6ee7b7;border:1px solid #10b981;',
+        warn: 'background:#451a03;color:#fcd34d;border:1px solid #f59e0b;',
+        err: 'background:#450a0a;color:#fca5a5;border:1px solid #ef4444;'
+      };
+      el.style.cssText = map[kind] || map.info;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ==================== ANTI-CHEAT ====================
+    function updateIntegrityUI() {
+      document.getElementById('integrityText').textContent = `${focusViolations} / ${clipViolations}`;
+      const pill = document.getElementById('integrityPill');
+      if (focusViolations === 0 && clipViolations === 0) pill.className = 'pill pill-ok';
+      else if (focusViolations <= 1 && clipViolations <= 1) pill.className = 'pill pill-warn';
+      else pill.className = 'pill pill-danger';
+    }
+    function recordFocusViolation() {
+      if (document.getElementById('lessonApp').classList.contains('hidden') || examFinished) return;
+      const now = Date.now();
+      if (now - lastFocusTs < 1200) return;
+      lastFocusTs = now;
+      focusViolations++;
+      updateIntegrityUI();
+      document.getElementById('acModalCount').textContent = focusViolations;
+      openModal('acModal');
+      updateProtocol();
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) recordFocusViolation(); });
+    window.addEventListener('blur', () => recordFocusViolation());
+
+    function attachAntiCopy() {
+      const app = document.getElementById('lessonApp');
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach(evt => {
+        app.addEventListener(evt, e => {
+          e.preventDefault();
+          if (!app.classList.contains('hidden') && !examFinished) {
+            clipViolations++;
+            updateIntegrityUI();
+            showToast('Копіювання, вставка та контекстне меню заблоковані.', 'warn');
+            updateProtocol();
+          }
+        });
+      });
+    }
+
+    // ==================== РЕЄСТРАЦІЯ ТА ТАЙМЕР ====================
+    function fmtTime(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function regenerateSeedOnly() {
+      seed = genSeed();
+      rng = mulberry32(parseInt(seed, 10));
+      document.getElementById('regSeed').textContent = seed;
+      resetSpecOrder();
+      resetMatch();
+      buildExam();
+      showToast(`Новий варіант згенеровано (seed: ${seed})`, 'info');
+    }
+    function startLesson() {
+      const n = document.getElementById('regName').value.trim();
+      const c = document.getElementById('regClass').value.trim() || '9';
+      if (!n) { showToast('Введіть ПІБ учня / учениці.', 'warn'); return; }
+      studentName = n; studentClass = c;
+      document.getElementById('screenRegister').classList.add('hidden');
+      document.getElementById('lessonApp').classList.remove('hidden');
+      startTimerLoop();
+      updateProtocol();
+    }
+    function startTimerLoop() {
+      if (timerRunning) return;
+      timerRunning = true;
+      document.getElementById('timerBtn').textContent = 'Пауза';
+      timerId = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+          document.getElementById('timerDisplay').textContent = fmtTime(remainingSec);
+        } else {
+          clearInterval(timerId); timerRunning = false;
+          document.getElementById('timerBtn').textContent = 'Кінець';
+          showToast('Час уроку (45:00) вичерпано!', 'warn');
+        }
+      }, 1000);
+    }
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerId); timerRunning = false;
+        document.getElementById('timerBtn').textContent = 'Старт';
+      } else startTimerLoop();
+    }
+    function goToStage(n) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(`stage-${n}`).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${n}`).classList.add('active');
+      document.getElementById('progressFill').style.width = `${n * 20}%`;
+      document.getElementById('progressText').textContent = STAGE_LABELS[n - 1];
+      if (n === 5) updateProtocol();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showBlitz(ok) {
+      const fb = document.getElementById('blitzFb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn');
+      fb.classList.add(ok ? 'fb-ok' : 'fb-warn');
+      fb.innerHTML = ok
+        ? '✅ <strong>Правильно!</strong> Допуск отримано — переходьте до симулятора.'
+        : '💡 Найменше заломлюється червоне світло (найбільша довжина хвилі λ).';
+    }
+
+    // ==================== ЕТАП 2: SVG-СИМУЛЯТОРИ ====================
+    function setSimTab(tab) {
+      document.getElementById('simBtnPrism').classList.toggle('active', tab === 'prism');
+      document.getElementById('simBtnRgb').classList.toggle('active', tab === 'rgb');
+      document.getElementById('panelPrism').classList.toggle('hidden', tab !== 'prism');
+      document.getElementById('panelRgb').classList.toggle('hidden', tab !== 'rgb');
+    }
+
+    const SPECTRUM_COLORS = [
+      { id: 'R', name: 'Червоний', hex: '#ef4444' },
+      { id: 'O', name: 'Оранжевий', hex: '#f97316' },
+      { id: 'Y', name: 'Жовтий', hex: '#eab308' },
+      { id: 'G', name: 'Зелений', hex: '#22c55e' },
+      { id: 'C', name: 'Блакитний', hex: '#06b6d4' },
+      { id: 'B', name: 'Синій', hex: '#3b82f6' },
+      { id: 'V', name: 'Фіолетовий', hex: '#a855f7' }
+    ];
+
+    function updatePrismSim() {
+      const n = parseFloat(document.getElementById('slPrismN').value);
+      document.getElementById('valPrismN').textContent = n.toFixed(2);
+      const spread = (n - 1.30) * 190; // Ширина віяла залежить від n
+
+      let rays = '';
+      SPECTRUM_COLORS.forEach((c, idx) => {
+        const yMid = 132 + idx * (10 + (n - 1.4) * 14);
+        const yEnd = 100 + idx * (spread / 3.1);
+        rays += `
+          <line x1="230" y1="138" x2="368" y2="${yMid}" stroke="${c.hex}" stroke-width="2.5" opacity="0.9"/>
+          <line x1="368" y1="${yMid}" x2="600" y2="${Math.min(268, yEnd)}" stroke="${c.hex}" stroke-width="4" opacity="0.95"/>
+        `;
+      });
+
+      document.getElementById('prismSvg').innerHTML = `
+        <rect x="0" y="0" width="640" height="280" fill="#060b16"/>
+        <!-- Білий пучок світла -->
+        <line x1="20" y1="158" x2="230" y2="138" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/>
+        <text x="24" y="142" font-size="12" font-weight="700" fill="#f8fafc">Біле світло</text>
+        <!-- Спектральні промені -->
+        ${rays}
+        <!-- Скляна призма Ньютона -->
+        <polygon points="300,32 175,244 425,244" fill="rgba(148, 163, 184, 0.16)" stroke="#cbd5e1" stroke-width="2.5"/>
+        <text x="300" y="232" font-size="11.5" font-weight="700" fill="#e2e8f0" text-anchor="middle">Скляна призма (n = ${n.toFixed(2)})</text>
+        <!-- Підписи країв спектра -->
+        <text x="612" y="104" font-size="11" font-weight="800" fill="#f87171" text-anchor="end">Ч</text>
+        <text x="612" y="${Math.min(268, 100 + 6 * (spread / 3.1))}" font-size="11" font-weight="800" fill="#c084fc" text-anchor="end">Ф</text>
+      `;
+    }
+
+    function updateRgbSim() {
+      const r = parseInt(document.getElementById('slR').value, 10);
+      const g = parseInt(document.getElementById('slG').value, 10);
+      const b = parseInt(document.getElementById('slB').value, 10);
+      document.getElementById('valR').textContent = r;
+      document.getElementById('valG').textContent = g;
+      document.getElementById('valB').textContent = b;
+
+      const swatch = document.getElementById('rgbSwatch');
+      swatch.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      swatch.textContent = `rgb(${r}, ${g}, ${b})`;
+
+      document.getElementById('rgbSvg').innerHTML = `
+        <rect x="0" y="0" width="360" height="280" fill="#000"/>
+        <g style="mix-blend-mode: screen;">
+          <circle cx="180" cy="105" r="76" fill="rgb(${r}, 0, 0)"/>
+          <circle cx="136" cy="178" r="76" fill="rgb(0, ${g}, 0)"/>
+          <circle cx="224" cy="178" r="76" fill="rgb(0, 0, ${b})"/>
+        </g>
+        <text x="180" y="24" font-size="11.5" font-weight="700" fill="#94a3b8" text-anchor="middle">Адитивне змішування (R + G + B)</text>
+      `;
+    }
+
+    // ==================== ЕТАП 3.1: СОРТУВАННЯ СПЕКТРА (2.0 б.) ====================
+    let selectedSpecId = null;
+    let specSlots = new Array(7).fill(null);
+
+    function resetSpecOrder() {
+      if (specChecked) return;
+      selectedSpecId = null;
+      specSlots = new Array(7).fill(null);
+      renderSpecOrder();
+    }
+    function renderSpecOrder() {
+      const pool = document.getElementById('specPool');
+      const grid = document.getElementById('specGrid');
+      pool.innerHTML = ''; grid.innerHTML = '';
+      const placedSet = new Set(specSlots.filter(Boolean));
+
+      shuffle(SPECTRUM_COLORS).forEach(c => {
+        if (!placedSet.has(c.id)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'spec-chip' + (selectedSpecId === c.id ? ' selected' : '');
+          btn.innerHTML = `<span class="dot" style="background:${c.hex};"></span>${c.name}`;
+          btn.onclick = () => {
+            if (specChecked) return;
+            selectedSpecId = selectedSpecId === c.id ? null : c.id;
+            renderSpecOrder();
+          };
+          pool.appendChild(btn);
+        }
+      });
+
+      specSlots.forEach((cid, idx) => {
+        const slot = document.createElement('div');
+        const col = SPECTRUM_COLORS.find(x => x.id === cid);
+        slot.className = 'spec-slot' + (col ? ' filled' : '');
+        if (col) {
+          slot.style.borderColor = col.hex;
+          slot.innerHTML = `<span style="width:12px;height:12px;border-radius:999px;background:${col.hex};margin-bottom:3px;"></span><span>${idx + 1}. ${col.name}</span>`;
+        } else {
+          slot.textContent = `${idx + 1}`;
+        }
+        slot.onclick = () => {
+          if (specChecked) return;
+          if (selectedSpecId) {
+            specSlots[idx] = selectedSpecId;
+            selectedSpecId = null;
+          } else if (specSlots[idx]) {
+            specSlots[idx] = null;
+          }
+          renderSpecOrder();
+        };
+        grid.appendChild(slot);
+      });
+    }
+    function checkSpecOrder() {
+      if (specChecked) return;
+      if (specSlots.some(x => !x)) {
+        showToast('Заповніть усі 7 позицій спектра.', 'warn'); return;
+      }
+      let ok = 0;
+      SPECTRUM_COLORS.forEach((c, i) => { if (specSlots[i] === c.id) ok++; });
+      scores.spec = Math.round((ok / 7) * 2 * 2) / 2;
+      specChecked = true;
+      document.getElementById('checkSpecBtn').disabled = true;
+      const fb = document.getElementById('specFb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn');
+      fb.classList.add(ok === 7 ? 'fb-ok' : 'fb-warn');
+      fb.innerHTML = `Правильно розміщено: <strong>${ok} із 7</strong> (+${scores.spec.toFixed(1)} б.).`;
+      updateScoresUI();
+    }
+
+    // ==================== ЕТАП 3.2: ВІДПОВІДНОСТІ (2.0 б.) ====================
+    const MATCH_ITEMS = [
+      { id: 'disp', left: 'Дисперсія світла', right: 'Залежність n від кольору (частоти) світла' },
+      { id: 'body', left: 'Червоний колір тіла', right: 'Відбиває червоне, поглинає решту' },
+      { id: 'violet', left: 'Фіолетове світло', right: 'Заломлюється у склі найбільше' },
+      { id: 'rgb', left: 'Складання RGB', right: 'R + G + B дає білий колір' }
+    ];
+    let selectedMatchKey = null;
+    let matchAssign = {};
+
+    function resetMatch() {
+      if (matchChecked) return;
+      selectedMatchKey = null; matchAssign = {};
+      renderMatch();
+    }
+    function renderMatch() {
+      const pool = document.getElementById('matchPool');
+      const slots = document.getElementById('matchSlots');
+      pool.innerHTML = ''; slots.innerHTML = '';
+      const placed = new Set(Object.values(matchAssign));
+
+      shuffle(MATCH_ITEMS).forEach(it => {
+        if (!placed.has(it.right)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'match-chip' + (selectedMatchKey === it.right ? ' selected' : '');
+          btn.textContent = it.right;
+          btn.onclick = () => {
+            if (matchChecked) return;
+            selectedMatchKey = selectedMatchKey === it.right ? null : it.right;
+            renderMatch();
+          };
+          pool.appendChild(btn);
+        }
+      });
+
+      MATCH_ITEMS.forEach(it => {
+        const assigned = matchAssign[it.id];
+        const row = document.createElement('div');
+        row.className = 'match-slot';
+        row.innerHTML = `
+          <span style="font-size:13.5px;font-weight:700;">${it.left}</span>
+          <span class="match-slot-target ${assigned ? 'filled' : ''}">${assigned || 'Торкніться сюди'}</span>
+        `;
+        row.onclick = () => {
+          if (matchChecked) return;
+          if (selectedMatchKey) { matchAssign[it.id] = selectedMatchKey; selectedMatchKey = null; }
+          else if (assigned) delete matchAssign[it.id];
+          renderMatch();
+        };
+        slots.appendChild(row);
+      });
+    }
+    function checkMatch() {
+      if (matchChecked) return;
+      if (Object.keys(matchAssign).length < MATCH_ITEMS.length) {
+        showToast('Заповніть усі 4 пари відповідностей.', 'warn'); return;
+      }
+      let ok = 0;
+      MATCH_ITEMS.forEach(it => { if (matchAssign[it.id] === it.right) ok++; });
+      scores.match = ok * 0.5;
+      matchChecked = true;
+      document.getElementById('checkMatchBtn').disabled = true;
+      const fb = document.getElementById('matchFb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn');
+      fb.classList.add(ok === 4 ? 'fb-ok' : 'fb-warn');
+      fb.innerHTML = `Правильних пар: <strong>${ok} із 4</strong> (+${scores.match.toFixed(1)} б.).`;
+      updateScoresUI();
+    }
+
+    // ==================== ЕТАП 4: КОНТРОЛЬ (8.0 б.) ====================
+    let examTests = [];
+    let examTasks = [];
+
+    function buildExam() {
+      examFinished = false; scores.tests = 0; scores.tasks = 0;
+      document.getElementById('finishExamBtn').disabled = false;
+      document.getElementById('finishExamBtn').textContent = 'Завершити й оцінити контроль';
+
+      examTests = [
+        {
+          id: 1,
+          q: 'Хто вперше експериментально довів складність білого світла за допомогою скляної призми?',
+          opts: shuffle([
+            { t: 'Ісаак Ньютон', ok: true },
+            { t: 'Галілео Галілей', ok: false },
+            { t: 'Альберт Ейнштейн', ok: false },
+            { t: 'Архімед', ok: false }
+          ])
+        },
+        {
+          id: 2,
+          q: 'Яким здаватиметься аркуш паперу, який у білому світлі є синім, якщо освітити його лише червоним світлом?',
+          opts: shuffle([
+            { t: 'Чорним', ok: true },
+            { t: 'Червоним', ok: false },
+            { t: 'Білим', ok: false },
+            { t: 'Жовтим', ok: false }
+          ])
+        },
+        {
+          id: 3,
+          q: 'Який колір утвориться внаслідок накладання червоного (R) та зеленого (G) променів однакової інтенсивності?',
+          opts: shuffle([
+            { t: 'Жовтий', ok: true },
+            { t: 'Пурпуровий', ok: false },
+            { t: 'Блакитний', ok: false },
+            { t: 'Чорний', ok: false }
+          ])
+        },
+        {
+          id: 4,
+          q: 'Яке світло має найбільшу частоту ν у видимому спектрі?',
+          opts: shuffle([
+            { t: 'Фіолетове', ok: true },
+            { t: 'Червоне', ok: false },
+            { t: 'Жовте', ok: false },
+            { t: 'Оранжеве', ok: false }
+          ])
+        }
+      ];
+
+      const tc = document.getElementById('examTestsContainer');
+      tc.innerHTML = '';
+      examTests.forEach((t, i) => {
+        const html = t.opts.map(o => `<label class="option-item"><input type="radio" name="et-${t.id}" value="${o.ok ? '1' : '0'}" /><span>${o.t}</span></label>`).join('');
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<p style="font-weight:700;font-size:14.5px;">${i + 1}. ${t.q} <span style="color:var(--muted);font-weight:500;">(1.0 б.)</span></p><div class="option-list">${html}</div>`;
+        tc.appendChild(div);
+      });
+
+      // Задача 1: Частота світла ν = c / λ (у 10^14 Гц)
+      const colorsTask = [
+        { name: 'червоне світло', lamNm: 600 },
+        { name: 'жовте світло', lamNm: 580 },
+        { name: 'зелене світло', lamNm: 550 },
+        { name: 'синє світло', lamNm: 450 },
+        { name: 'фіолетове світло', lamNm: 400 }
+      ];
+      const pickC = colorsTask[Math.floor(rng() * colorsTask.length)];
+      const ansFreq14 = 3000 / pickC.lamNm; // c/(λ*10^-9) у 10^14 Гц => 3e8 / (lamNm*1e-9) / 1e14 = 3000 / lamNm
+
+      // Задача 2: Швидкість світла в склі v = c / n (у 10^8 м/с)
+      const nGlass = [1.50, 1.52, 1.55, 1.60, 1.65][Math.floor(rng() * 5)];
+      const ansV8 = 3 / nGlass;
+
+      examTasks = [
+        {
+          id: '1',
+          title: 'Задача 1. Частота світлової хвилі (2.0 бали)',
+          text: `Довжина хвилі (<strong>${pickC.name}</strong>) у вакуумі становить <strong>λ = ${pickC.lamNm} нм</strong> (${pickC.lamNm}·10⁻⁹ м). Обчисліть частоту ν цього світла (у <strong>10¹⁴ Гц</strong>).`,
+          correctF: 'ν = c / λ',
+          formulas: shuffle(['ν = c / λ', 'ν = c · λ', 'v = c / n']),
+          ans: ansFreq14,
+          unit: '×10¹⁴ Гц'
+        },
+        {
+          id: '2',
+          title: 'Задача 2. Швидкість світла в склі (2.0 бали)',
+          text: `Показник заломлення скла для даного кольору становить <strong>n = ${nGlass.toFixed(2)}</strong>. Обчисліть швидкість поширення світла v у цьому склі (у <strong>10⁸ м/с</strong>).`,
+          correctF: 'v = c / n',
+          formulas: shuffle(['v = c / n', 'v = c · n', 'ν = c / λ']),
+          ans: ansV8,
+          unit: '×10⁸ м/с'
+        }
+      ];
+
+      const ec = document.getElementById('examTasksContainer');
+      ec.innerHTML = '';
+      examTasks.forEach(t => {
+        const opts = t.formulas.map(f => `<option value="${f}">${f}</option>`).join('');
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:6px;color:var(--amber-light);">${t.title}</h3>
+          <p style="font-size:14px;color:var(--text);margin-bottom:12px;">${t.text}</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">1. Обов’язково оберіть формулу</label>
+              <select id="ef-${t.id}"><option value="">— Оберіть формулу —</option>${opts}</select>
+            </div>
+            <div>
+              <label class="field-label">2. Числова відповідь (${t.unit}, ±3%)</label>
+              <input id="ea-${t.id}" type="number" step="any" placeholder="Введіть число" />
+            </div>
+          </div>
+          <div id="efb-${t.id}" class="feedback hidden"></div>
+        `;
+        ec.appendChild(div);
+      });
+    }
+
+    function finishExam() {
+      if (examFinished) return;
+      let tScore = 0, kScore = 0;
+      examTests.forEach(t => {
+        const ch = document.querySelector(`input[name="et-${t.id}"]:checked`);
+        if (ch && ch.value === '1') tScore += 1.0;
+      });
+      examTasks.forEach(t => {
+        const f = document.getElementById(`ef-${t.id}`).value;
+        const val = parseFloat(document.getElementById(`ea-${t.id}`).value);
+        const fb = document.getElementById(`efb-${t.id}`);
+        fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+        if (f === t.correctF && !isNaN(val) && Math.abs(val - t.ans) <= Math.max(0.05, t.ans * 0.03)) {
+          kScore += 2.0;
+          fb.classList.add('fb-ok');
+          fb.textContent = '✅ Зараховано (+2.0 б.).';
+        } else {
+          fb.classList.add('fb-err');
+          fb.textContent = '❌ Не зараховано (перевірте вибір формули та обчислення).';
+        }
+      });
+      scores.tests = tScore;
+      scores.tasks = kScore;
+      examFinished = true;
+      document.querySelectorAll('#stage-4 input, #stage-4 select').forEach(el => el.disabled = true);
+      const btn = document.getElementById('finishExamBtn');
+      btn.disabled = true;
+      btn.textContent = 'Контроль оцінено';
+      updateScoresUI();
+      showToast(`Контроль завершено! Отримано ${(tScore + kScore).toFixed(1)} / 8.0 б.`, 'ok');
+      goToStage(5);
+    }
+
+    // ==================== ПРОТОКОЛ ====================
+    function getLevel(total) {
+      if (total >= 10) return 'Високий';
+      if (total >= 7) return 'Достатній';
+      if (total >= 4) return 'Середній';
+      return 'Початковий';
+    }
+    function updateScoresUI() {
+      const prac = scores.spec + scores.match;
+      const exam = scores.tests + scores.tasks;
+      const total = Math.min(12, prac + exam);
+      document.getElementById('pracScoreText').textContent = prac.toFixed(1);
+      document.getElementById('examScoreText').textContent = exam.toFixed(1);
+      document.getElementById('headerScore').textContent = total.toFixed(1);
+      updateProtocol();
+    }
+    function updateProtocol() {
+      const prac = scores.spec + scores.match;
+      const exam = scores.tests + scores.tasks;
+      const total = Math.min(12, prac + exam);
+      const spent = TOTAL_SEC - remainingSec;
+
+      document.getElementById('regSeed').textContent = seed;
+      document.getElementById('repStudent').textContent = `${studentName || '—'} (${studentClass || '—'})`;
+      document.getElementById('repSeed').textContent = seed;
+      document.getElementById('repTime').textContent = `${Math.floor(spent / 60)} хв ${spent % 60} с`;
+      document.getElementById('repFocus').textContent = focusViolations;
+      document.getElementById('repClip').textContent = clipViolations;
+      document.getElementById('repPrac').textContent = prac.toFixed(1);
+      document.getElementById('repTests').textContent = scores.tests.toFixed(1);
+      document.getElementById('repTasks').textContent = scores.tasks.toFixed(1);
+      document.getElementById('repTotal').textContent = `${total.toFixed(1)} / 12.0`;
+      document.getElementById('repLevel').textContent = getLevel(total);
+
+      const box = document.getElementById('repIntegrityBox');
+      box.classList.remove('fb-ok', 'fb-warn', 'fb-err');
+      if (focusViolations === 0 && clipViolations === 0) box.classList.add('fb-ok');
+      else if (focusViolations <= 1 && clipViolations <= 1) box.classList.add('fb-warn');
+      else box.classList.add('fb-err');
+    }
+    function copyProtocol() {
+      updateProtocol();
+      const text = [
+        'ПРОТОКОЛ УРОКУ З ФІЗИКИ (9 клас НУШ)',
+        'Тема: Дисперсія світла. Кольори',
+        `Учень / Клас: ${document.getElementById('repStudent').textContent}`,
+        `Seed сесії: ${seed}`,
+        `Витрачений час: ${document.getElementById('repTime').textContent}`,
+        `Доброчесність: виходів = ${focusViolations}, спроб copy/cut/paste = ${clipViolations}`,
+        `Бали: Практикум ${document.getElementById('repPrac').textContent}/4.0 + Тести ${document.getElementById('repTests').textContent}/4.0 + Задачі ${document.getElementById('repTasks').textContent}/4.0 = ${document.getElementById('repTotal').textContent} (${document.getElementById('repLevel').textContent})`
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Протокол скопійовано в буфер обміну!', 'ok');
+    }
+    function resetWithNewSeed() {
+      seed = genSeed(); rng = mulberry32(parseInt(seed, 10));
+      focusViolations = 0; clipViolations = 0; remainingSec = TOTAL_SEC;
+      scores = { spec: 0, match: 0, tests: 0, tasks: 0 };
+      specChecked = false; matchChecked = false;
+      updateIntegrityUI();
+      document.getElementById('timerDisplay').textContent = fmtTime(TOTAL_SEC);
+      document.getElementById('checkSpecBtn').disabled = false;
+      document.getElementById('specFb').classList.add('hidden');
+      document.getElementById('checkMatchBtn').disabled = false;
+      document.getElementById('matchFb').classList.add('hidden');
+      resetSpecOrder();
+      resetMatch();
+      buildExam();
+      updateScoresUI();
+      goToStage(1);
+      showToast(`Створено новий варіант (seed: ${seed})`, 'info');
+    }
+
+    // ==================== КАЛЬКУЛЯТОР ====================
+    let cCur = '0', cExp = '', cNew = false;
+    function cRender() {
+      document.getElementById('calcVal').textContent = cCur;
+      document.getElementById('calcExpr').textContent = cExp;
+    }
+    function cNum(d) {
+      if (cCur === '0' || cNew) { cCur = d; cNew = false; }
+      else cCur += d;
+      cRender();
+    }
+    function cDot() {
+      if (cNew) { cCur = '0.'; cNew = false; }
+      else if (!cCur.includes('.')) cCur += '.';
+      cRender();
+    }
+    function cPow8() {
+      const n = parseFloat(cCur);
+      cCur = !isNaN(n) ? String(+(n * 1e8)) : 'Помилка';
+      cNew = true; cRender();
+    }
+    function cSqrt() {
+      const n = parseFloat(cCur);
+      cCur = (!isNaN(n) && n >= 0) ? String(+Math.sqrt(n).toFixed(6)) : 'Помилка';
+      cNew = true; cRender();
+    }
+    function cOp(op) { cExp = `${cCur} ${op}`; cNew = true; cRender(); }
+    function cClear() { cCur = '0'; cExp = ''; cNew = false; cRender(); }
+    function cEval() {
+      if (!cExp) return;
+      try {
+        const r = Function(`"use strict"; return (${cExp} ${cCur})`)();
+        cCur = Number.isFinite(r) ? String(+r.toFixed(6)) : 'Помилка';
+      } catch { cCur = 'Помилка'; }
+      cExp = ''; cNew = true; cRender();
+    }
+
+    // ==================== ІНІЦІАЛІЗАЦІЯ ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('regSeed').textContent = seed;
+      attachAntiCopy();
+      updatePrismSim();
+      updateRgbSim();
+      resetSpecOrder();
+      resetMatch();
+      buildExam();
+      updateScoresUI();
+    });
+  </script>
+</body>
+</html>
